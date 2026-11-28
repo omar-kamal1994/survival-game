@@ -2,1698 +2,225 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>البقاء للأذكى أونلاين | لعبة القعدة</title>
-  <!-- Tailwind CSS -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>البقاء للأذكى — أونلاين</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Cairo & Tajawal -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-  
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            cairo: ['Cairo', 'sans-serif'],
-            tajawal: ['Tajawal', 'sans-serif'],
-          },
-          animation: {
-            'bounce-slow': 'bounce 2.5s infinite',
-            'pulse-fast': 'pulse 0.9s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-            'pop-in': 'popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
-            'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
-          },
-          keyframes: {
-            popIn: {
-              '0%': { opacity: '0', transform: 'scale(0.9) translateY(10px)' },
-              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
-            },
-            shake: {
-              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
-              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
-              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
-              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' }
-            }
-          }
-        }
-      }
-    }
-  </script>
-
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
     body {
-      font-family: 'Tajawal', sans-serif;
-      background-color: #090d16;
-      background-image: 
-        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.18) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.14) 0px, transparent 50%),
-        radial-gradient(at 50% 100%, rgba(249, 115, 22, 0.12) 0px, transparent 55%);
+      background: radial-gradient(circle at top, #1e1b4b, #090d16 70%);
+      min-height: 100vh;
       color: #f8fafc;
-      min-height: 100dvh;
-      overflow-x: hidden;
-    }
-    h1, h2, h3, .font-title {
-      font-family: 'Cairo', sans-serif;
-    }
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #090d16;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    .glass-panel {
-      background: rgba(17, 24, 39, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-    }
-    .btn-press {
-      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-    }
-    .btn-press:active {
-      transform: scale(0.96);
-    }
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 50;
+      font-family: system-ui, -apple-system, sans-serif;
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between selection:bg-violet-500 selection:text-white">
+<body class="flex flex-col items-center justify-center p-4">
+  <div class="w-full max-w-md bg-slate-900/90 border border-slate-700/70 rounded-2xl p-6 shadow-2xl space-y-5">
+    <div class="text-center space-y-1">
+      <h1 class="text-2xl font-extrabold text-indigo-400">البقاء للأذكى</h1>
+      <p class="text-xs text-slate-400">كل واحد من موبايله.. واللي يكرر يتحرق!</p>
+    </div>
 
-  <canvas id="confetti-canvas"></canvas>
+    <div id="loadingBox" class="py-8 flex flex-col items-center justify-center gap-3">
+      <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+      <p id="loadingText" class="text-sm text-slate-300">جاري تجهيز الاتصال...</p>
+      <button id="skipWaitBtn" onclick="showLobby()" class="hidden text-xs text-indigo-400 underline">
+        دخول مباشر الآن
+      </button>
+    </div>
 
-  <!-- Top App Bar -->
-  <header class="w-full max-w-lg px-4 pt-3.5 pb-2 flex items-center justify-between z-20">
-    <div class="flex items-center gap-2.5">
-      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-500 flex items-center justify-center shadow-lg shadow-violet-500/25 text-white font-black text-xl">
-        🧠
-      </div>
+    <div id="lobbyBox" class="hidden space-y-4">
       <div>
-        <div class="flex items-center gap-1.5">
-          <h1 class="text-lg font-black tracking-tight text-white leading-tight">البقاء للأذكى</h1>
-          <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[10px] font-extrabold">أونلاين 🌐</span>
-        </div>
-        <p class="text-[11px] text-slate-400 font-medium">كل واحد من موبايله.. واللي يكرر يتحرق!</p>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-1.5">
-      <!-- Room Badge (Visible when inside a room) -->
-      <button id="header-room-badge" onclick="copyRoomCode()" class="hidden px-2.5 py-1.5 rounded-xl bg-violet-500/20 border border-violet-400/40 text-violet-200 font-title font-black text-xs flex items-center gap-1 btn-press" title="نسخ كود الغرفة">
-        <span>كود:</span>
-        <span id="header-room-code" class="text-cyan-300 tracking-wider">----</span>
-        <span>📋</span>
-      </button>
-
-      <!-- Rules Button -->
-      <button onclick="toggleRulesModal(true)" aria-label="طريقة اللعب" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-slate-300 hover:text-cyan-400 btn-press" title="طريقة اللعب">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      </button>
-
-      <!-- Sound Toggle -->
-      <button onclick="toggleSound()" aria-label="الصوت" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-cyan-400 btn-press" title="تشغيل/كتم الصوت">
-        <svg id="sound-on-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-        </svg>
-        <svg id="sound-off-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
-        </svg>
-      </button>
-
-      <!-- Leave Room Button -->
-      <button id="leave-room-btn" onclick="confirmLeaveRoom()" class="hidden w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-rose-400 hover:bg-rose-500/20 btn-press" title="مغادرة الغرفة">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-        </svg>
-      </button>
-    </div>
-  </header>
-
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none flex flex-col items-center gap-2"></div>
-
-  <!-- Main Content -->
-  <main class="w-full max-w-lg flex-1 px-4 py-2 flex flex-col justify-center z-10">
-
-    <!-- Connection Loading State -->
-    <section id="screen-loading" class="text-center space-y-3 py-12">
-      <div class="w-12 h-12 mx-auto border-4 border-violet-500 border-t-transparent rounded-full animate-spin"></div>
-      <p class="text-sm font-bold text-slate-300">جاري تجهيز الاتصال...</p>
-    </section>
-
-    <!-- ==================== SCREEN 1: HOME (PROFILE & ROOM ENTRY) ==================== -->
-    <section id="screen-home" class="hidden space-y-4 animate-pop-in">
-      <!-- Intro Card -->
-      <div class="glass-panel rounded-3xl p-4 border-violet-500/25 relative overflow-hidden">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300 text-xs font-bold mb-1">لعب جماعي مباشر ⚡</span>
-            <h2 class="text-xl font-black text-white">اكتب إجابة بره الصندوق!</h2>
-            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-              أي اتنين يكتبوا نفس الإجابة <span class="text-orange-400 font-bold">بيتحرقوا 🔥</span>، واللي إجابته مميزة بياخد <span class="text-emerald-400 font-bold">+100 نقطة</span> (أو <span class="text-cyan-300 font-bold">+150</span> لو نجا لوحده!).
-            </p>
-          </div>
-        </div>
+        <label class="block text-sm font-medium text-slate-300 mb-1">اسمك في اللعبة</label>
+        <input id="playerName" type="text" placeholder="اكتب اسمك..."
+          class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 focus:outline-none focus:border-indigo-500 text-white" />
       </div>
 
-      <!-- Player Profile Card -->
-      <div class="glass-panel rounded-3xl p-4 space-y-3.5">
-        <label class="block font-title font-bold text-sm text-white">1️⃣ اختار شخصيتك واسمك</label>
-        
-        <!-- Avatar Picker -->
-        <div id="avatar-picker" class="grid grid-cols-6 gap-2">
-          <!-- Populated dynamically -->
-        </div>
+      <button onclick="createRoom()"
+        class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold transition">
+        إنشاء غرفة جديدة
+      </button>
 
-        <!-- Name Input -->
-        <div>
-          <input id="player-name-input" type="text" maxlength="16" placeholder="اكتب اسمك أو لقبك هنا..."
-            class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-2xl px-4 py-3.5 text-base font-bold text-white placeholder-slate-500 outline-none transition" />
-        </div>
-      </div>
-
-      <!-- Create or Join Room Card -->
-      <div class="glass-panel rounded-3xl p-4 space-y-4">
-        <label class="block font-title font-bold text-sm text-white">2️⃣ ادخل مع الشلة</label>
-
-        <!-- Create Room Button -->
-        <button id="create-room-btn" onclick="handleCreateRoom()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-violet-600 via-fuchsia-600 to-orange-500 text-white font-title font-black text-lg shadow-xl shadow-violet-600/25 btn-press flex items-center justify-center gap-2">
-          <span>إنشاء غرفة جديدة</span>
-          <span class="text-xl">👑</span>
-        </button>
-
-        <div class="relative flex items-center justify-center">
-          <div class="border-t border-slate-800 w-full"></div>
-          <span class="bg-[#111827] px-3 text-xs text-slate-400 font-bold">أو ادخل بكود غرفة</span>
-          <div class="border-t border-slate-800 w-full"></div>
-        </div>
-
-        <!-- Join Room Row -->
+      <div class="border-t border-slate-800 pt-4 space-y-2">
+        <label class="block text-sm font-medium text-slate-300">أو انضم بكود غرفة</label>
         <div class="flex gap-2">
-          <input id="join-code-input" type="text" maxlength="4" autocapitalize="characters" placeholder="كود من 4 حروف/أرقام"
-            class="flex-1 bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-2xl px-4 py-3.5 text-center font-title font-black text-lg tracking-widest uppercase text-cyan-300 placeholder-slate-600 placeholder:text-xs placeholder:tracking-normal outline-none transition"
-            onkeydown="if(event.key === 'Enter') handleJoinRoom()" />
-          <button id="join-room-btn" onclick="handleJoinRoom()" class="px-6 py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-title font-black text-base shadow-lg shadow-cyan-500/20 btn-press">
-            انضمام 🚀
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== SCREEN 2: LIVE LOBBY ==================== -->
-    <section id="screen-lobby" class="hidden space-y-4 animate-pop-in">
-      <!-- Room Code Hero Box -->
-      <div class="glass-panel rounded-3xl p-4 border-cyan-400/30 text-center space-y-2.5">
-        <p class="text-xs font-bold text-slate-300">ابعت الكود ده لصحابك عشان يدخلوا الغرفة:</p>
-        <div class="flex items-center justify-center gap-3">
-          <div id="lobby-room-code" class="px-6 py-2.5 rounded-2xl bg-slate-950 border-2 border-dashed border-cyan-400/60 font-title font-black text-3xl tracking-[0.25em] text-cyan-300 select-all">
-            ----
-          </div>
-          <button onclick="copyRoomCode()" class="p-3.5 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs btn-press shadow-lg shadow-violet-600/25 flex flex-col items-center gap-0.5">
-            <span class="text-base">📋</span>
-            <span>نسخ</span>
-          </button>
-          <button onclick="shareRoomInvite()" class="p-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs btn-press shadow-lg shadow-emerald-600/25 flex flex-col items-center gap-0.5">
-            <span class="text-base">📤</span>
-            <span>مشاركة</span>
+          <input id="roomCodeInput" type="text" maxlength="6" placeholder="كود الغرفة"
+            class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 focus:outline-none focus:border-indigo-500 text-white uppercase text-center" />
+          <button onclick="joinRoom()"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold transition">
+            دخول
           </button>
         </div>
       </div>
 
-      <!-- Connected Players Grid -->
-      <div class="glass-panel rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-title font-bold text-sm text-white flex items-center gap-2">
-            <span>👥 اللاعبين في الغرفة</span>
-            <span id="lobby-players-count" class="px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300 text-xs font-extrabold">1</span>
-          </h3>
-          <span class="text-[11px] text-emerald-400 flex items-center gap-1 font-bold">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            متصل مباشر
-          </span>
-        </div>
+      <p id="statusMsg" class="text-xs text-center text-amber-400 min-h-[1.25rem]"></p>
+    </div>
 
-        <div id="lobby-players-grid" class="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <!-- Room Settings (Interactive for Host, Read-only display for Guests) -->
-      <div class="glass-panel rounded-3xl p-4 space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h3 class="font-title font-bold text-sm text-white">⚙️ إعدادات التحدي</h3>
-          <span id="lobby-role-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold">أنت مدير الغرفة 👑</span>
-        </div>
-
-        <!-- Category -->
+    <div id="roomBox" class="hidden space-y-4">
+      <div class="flex items-center justify-between bg-slate-800/80 p-3 rounded-xl border border-slate-700">
         <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1.5">🎯 تصنيف الأسئلة</label>
-          <div id="lobby-cat-options" class="flex flex-wrap gap-1.5">
-            <button type="button" data-val="all" onclick="updateRoomSetting('category', 'all')" class="set-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">🔥 مكس كله</button>
-            <button type="button" data-val="food" onclick="updateRoomSetting('category', 'food')" class="set-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">🍔 أكل ومشروبات</button>
-            <button type="button" data-val="daily" onclick="updateRoomSetting('category', 'daily')" class="set-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">😂 مواقف يومية</button>
-            <button type="button" data-val="culture" onclick="updateRoomSetting('category', 'culture')" class="set-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">🌍 ثقافة عامة</button>
-            <button type="button" data-val="media" onclick="updateRoomSetting('category', 'media')" class="set-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">🎬 أفلام ومسلسلات</button>
-          </div>
+          <span class="text-xs text-slate-400 block">كود الغرفة</span>
+          <span id="activeRoomCode" class="text-xl font-mono font-bold text-indigo-300"></span>
         </div>
-
-        <!-- Rounds & Timer Grid -->
-        <div class="grid grid-cols-1 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-400 mb-1.5">🔄 عدد الجولات</label>
-            <div id="lobby-rounds-options" class="grid grid-cols-4 gap-1.5">
-              <button type="button" data-val="3" onclick="updateRoomSetting('rounds', 3)" class="set-btn py-2 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">3 جولات</button>
-              <button type="button" data-val="5" onclick="updateRoomSetting('rounds', 5)" class="set-btn py-2 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">5 جولات</button>
-              <button type="button" data-val="7" onclick="updateRoomSetting('rounds', 7)" class="set-btn py-2 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">7 جولات</button>
-              <button type="button" data-val="10" onclick="updateRoomSetting('rounds', 10)" class="set-btn py-2 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">10 جولات</button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-400 mb-1.5">⏱️ مؤقت الإجابة لكل جولة</label>
-            <div id="lobby-timer-options" class="grid grid-cols-4 gap-1.5">
-              <button type="button" data-val="15" onclick="updateRoomSetting('timer', 15)" class="set-btn py-2 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">15 ث</button>
-              <button type="button" data-val="20" onclick="updateRoomSetting('timer', 20)" class="set-btn py-2 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">20 ث</button>
-              <button type="button" data-val="30" onclick="updateRoomSetting('timer', 30)" class="set-btn py-2 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">30 ث</button>
-              <button type="button" data-val="0" onclick="updateRoomSetting('timer', 0)" class="set-btn py-2 rounded-xl text-xs font-extrabold border border-slate-700 bg-slate-900/70 text-slate-300 btn-press">مفتوح ♾️</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Host Start Button OR Guest Waiting Banner -->
-      <div id="lobby-host-action">
-        <button onclick="hostStartGame()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-400 text-slate-950 font-title font-black text-lg shadow-xl shadow-emerald-500/20 btn-press flex items-center justify-center gap-2">
-          <span>ابدأ اللعبة للكل</span>
-          <span>🔥</span>
-        </button>
-      </div>
-      <div id="lobby-guest-wait" class="hidden glass-panel rounded-2xl p-4 text-center border-violet-500/30">
-        <p class="text-sm font-bold text-violet-300 animate-pulse">⏳ في انتظار مدير الغرفة يبدأ اللعبة...</p>
-      </div>
-    </section>
-
-    <!-- ==================== SCREEN 3: REAL-TIME GAMEPLAY (QUESTION & ANSWER) ==================== -->
-    <section id="screen-playing" class="hidden space-y-4 animate-pop-in">
-      <!-- Top Status Bar: Round + Live Countdown -->
-      <div class="flex items-center justify-between gap-2">
-        <span id="play-round-badge" class="px-3.5 py-1.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 font-title font-extrabold text-xs">
-          الجولة 1 من 5
-        </span>
-
-        <span id="play-cat-badge" class="px-3 py-1.5 rounded-full bg-slate-800/90 text-slate-300 text-xs font-bold">
-          🍔 أكل ومشروبات
-        </span>
-
-        <!-- Live Synced Timer -->
-        <div id="play-timer-pill" class="px-3.5 py-1.5 rounded-full bg-slate-900 border border-cyan-400/40 text-cyan-300 font-title font-black text-sm flex items-center gap-1.5">
-          <span>⏱️</span>
-          <span id="play-timer-text">20</span>
-        </div>
-      </div>
-
-      <!-- Question Card -->
-      <div class="glass-panel rounded-3xl p-5 border-2 border-violet-500/35 shadow-2xl text-center space-y-3 relative">
-        <p class="text-[11px] font-extrabold text-cyan-400 tracking-wide">سؤال الجولة</p>
-        <h2 id="play-question-text" class="text-xl sm:text-2xl font-black text-white leading-snug">
-          ...
-        </h2>
-
-        <!-- Host Reroll Question Button -->
-        <div id="host-reroll-wrap" class="hidden pt-1">
-          <button onclick="hostRerollQuestion()" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 btn-press inline-flex items-center gap-1.5">
-            <span>🔄 تغيير السؤال للكل</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- SUB-VIEW A: Input Box (Before Player Submits) -->
-      <div id="play-input-box" class="glass-panel rounded-3xl p-5 space-y-4 border-cyan-400/25">
-        <div>
-          <label for="online-answer-input" class="block text-xs font-bold text-slate-300 mb-2">
-            ✍️ اكتب إجابة محدش غيرك يفكر فيها:
-          </label>
-          <input id="online-answer-input" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="45"
-            placeholder="اكتب إجابتك هنا..."
-            class="w-full bg-slate-950 border-2 border-slate-700 focus:border-cyan-400 rounded-2xl px-4 py-4 text-lg font-bold text-white placeholder-slate-600 outline-none text-center transition"
-            onkeydown="if(event.key === 'Enter') submitOnlineAnswer()" />
-        </div>
-
-        <button onclick="submitOnlineAnswer()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-400 text-slate-950 font-title font-black text-lg shadow-lg shadow-emerald-500/25 btn-press flex items-center justify-center gap-2">
-          <span>تأكيد الإجابة</span>
-          <span>🔒</span>
+        <button onclick="copyRoomCode()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs">
+          نسخ الكود
         </button>
       </div>
 
-      <!-- SUB-VIEW B: Waiting Lobby for Other Players (After Player Submits) -->
-      <div id="play-waiting-box" class="hidden glass-panel rounded-3xl p-5 space-y-4 border-emerald-500/30">
-        <div class="text-center space-y-1">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-extrabold">
-            <span>تم حفظ إجابتك بنجاح ✅</span>
-          </div>
-          <p class="text-base font-black text-white pt-1">
-            إجابتك: <span id="my-submitted-preview" class="text-cyan-300">---</span>
-          </p>
-          <p class="text-xs text-slate-400">مستنيين باقي الشلة يخلصوا...</p>
-        </div>
-
-        <!-- Live Players Ready Status List -->
-        <div id="live-ready-list" class="grid grid-cols-2 gap-2 pt-1">
-          <!-- Populated dynamically -->
-        </div>
-
-        <!-- Host Force Reveal Button (in case someone is AFK) -->
-        <div id="host-force-reveal-wrap" class="hidden pt-1">
-          <button onclick="hostTriggerReveal()" class="w-full py-3 rounded-2xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-400/50 text-orange-200 font-title font-extrabold text-xs btn-press">
-            ⚡ إنهاء الوقت وكشف النتائج دلوقتي
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== SCREEN 4: REVEAL & ELIMINATION ==================== -->
-    <section id="screen-reveal" class="hidden space-y-4 animate-pop-in">
-      <div class="text-center space-y-1">
-        <span id="rev-round-label" class="text-xs font-bold text-cyan-400">نتائج الجولة 1</span>
-        <h2 class="text-2xl font-black text-white">لحظة الحقيقة.. مين اتحرق؟ 🔥</h2>
-        <p id="rev-question-sub" class="text-xs text-slate-400 px-2"></p>
+      <div>
+        <h2 class="text-sm font-bold text-slate-300 mb-2">اللاعبون داخل الغرفة (<span id="playersCount">0</span>)</h2>
+        <ul id="playersList" class="space-y-1.5 text-sm"></ul>
       </div>
 
-      <!-- Solo Survivor Bonus Banner (if applicable) -->
-      <div id="solo-bonus-banner" class="hidden bg-gradient-to-l from-amber-500/20 to-violet-500/20 border border-amber-400/40 rounded-2xl p-2.5 text-center text-xs font-extrabold text-amber-200">
-        🌟 بونص الناجي الوحيد! (+150 نقطة بدل 100)
-      </div>
-
-      <!-- Host Judge Controls Info -->
-      <div id="host-judge-bar" class="hidden glass-panel rounded-2xl p-3 border-amber-400/35 flex items-center justify-between gap-2">
-        <div class="text-xs text-slate-200 leading-snug">
-          <span class="font-black text-amber-400">⚖️ حكم القعدة (أنت المدير):</span> اضغط على أي كارت لتغيير حالته بين (ناجي / محروق / مرفوضة)
-        </div>
-      </div>
-
-      <!-- Answers List -->
-      <div id="reveal-answers-list" class="space-y-2.5 max-h-[45vh] overflow-y-auto pr-0.5">
-        <!-- Populated dynamically -->
-      </div>
-
-      <!-- Live Standings Strip -->
-      <div class="glass-panel rounded-2xl p-3">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-extrabold text-slate-300">🏆 ترتيب النقاط المباشر</span>
-          <span class="text-[11px] text-slate-400">تحديث فوري</span>
-        </div>
-        <div id="reveal-leaderboard-strip" class="flex gap-2 overflow-x-auto pb-1">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <!-- Host Next Round CTA OR Guest Waiting -->
-      <div id="reveal-host-next">
-        <button id="reveal-next-btn" onclick="hostProceedNextRound()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-violet-600 via-fuchsia-600 to-orange-500 text-white font-title font-black text-lg shadow-xl shadow-violet-600/25 btn-press">
-          الجولة اللي بعدها ⏭️
-        </button>
-      </div>
-      <div id="reveal-guest-wait" class="hidden glass-panel rounded-2xl p-3.5 text-center">
-        <p class="text-xs font-bold text-slate-300 animate-pulse">⏳ في انتظار مدير الغرفة ينقل للجولة الجاية...</p>
-      </div>
-    </section>
-
-    <!-- ==================== SCREEN 5: FINAL PODIUM ==================== -->
-    <section id="screen-podium" class="hidden space-y-4 animate-pop-in">
-      <div class="text-center space-y-1">
-        <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold">انتهت الجولات 🎉</span>
-        <h2 class="text-3xl font-black text-white">أبطال القعدة</h2>
-      </div>
-
-      <!-- Top 3 Podium -->
-      <div class="grid grid-cols-3 items-end gap-2 pt-3 px-1">
-        <div id="podium-2" class="flex flex-col items-center text-center"></div>
-        <div id="podium-1" class="flex flex-col items-center text-center"></div>
-        <div id="podium-3" class="flex flex-col items-center text-center"></div>
-      </div>
-
-      <!-- Fun Awards -->
-      <div id="podium-awards" class="grid grid-cols-2 gap-2.5"></div>
-
-      <!-- Full Final Scoreboard -->
-      <div class="glass-panel rounded-3xl p-4 space-y-2">
-        <h3 class="text-xs font-extrabold text-slate-400">📊 الترتيب النهائي</h3>
-        <div id="podium-full-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
-      </div>
-
-      <!-- Play Again Actions -->
-      <div id="podium-host-actions" class="grid grid-cols-2 gap-3">
-        <button onclick="hostPlayAgain()" class="py-3.5 px-3 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-400 text-slate-950 font-title font-black text-sm shadow-lg shadow-emerald-500/20 btn-press">
-          🔄 العب تاني بنفس الغرفة
-        </button>
-        <button onclick="executeLeaveRoom()" class="py-3.5 px-3 rounded-2xl glass-panel border-slate-600 text-white font-title font-extrabold text-sm hover:bg-slate-800 btn-press">
-          🏠 خروج للرئيسية
-        </button>
-      </div>
-      <div id="podium-guest-actions" class="hidden space-y-2">
-        <div class="glass-panel rounded-2xl p-3 text-center text-xs font-bold text-violet-300 animate-pulse">
-          ⏳ مستنيين مدير الغرفة لو هيبدأ جيم جديد...
-        </div>
-        <button onclick="executeLeaveRoom()" class="w-full py-3 rounded-2xl glass-panel border-slate-700 text-slate-300 font-title font-bold text-xs btn-press">
-          خروج للرئيسية
-        </button>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="w-full max-w-lg px-4 py-2 text-center text-[11px] text-slate-500">
-    البقاء للأذكى أونلاين • العب مع صحابك في أي مكان
-  </footer>
-
-  <!-- ==================== RULES MODAL ==================== -->
-  <div id="rules-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl max-w-md w-full p-6 space-y-4 border-violet-500/35 animate-pop-in">
-      <div class="flex items-center justify-between">
-        <h3 class="text-xl font-black text-cyan-300">📖 إزاي تلعب أونلاين؟</h3>
-        <button onclick="toggleRulesModal(false)" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center font-bold">✕</button>
-      </div>
-      <ul class="space-y-3 text-sm text-slate-200 leading-relaxed">
-        <li class="flex gap-2.5">
-          <span class="text-violet-400 font-black">1.</span>
-          <span>واحد من الشلة بيعمل <b>"إنشاء غرفة جديدة"</b> ويبعت الكود المكون من 4 حروف للباقي.</span>
-        </li>
-        <li class="flex gap-2.5">
-          <span class="text-cyan-400 font-black">2.</span>
-          <span>كل واحد بيدخل من موبايله، ولما يظهر السؤال الكل بيكتب إجابته في السر في نفس الوقت.</span>
-        </li>
-        <li class="flex gap-2.5">
-          <span class="text-orange-400 font-black">3.</span>
-          <span><b>قاعدة الحرق 🔥:</b> أي اتنين (أو أكتر) كتبوا نفس الإجابة بيتحرقوا وياخدوا <b>0 نقطة</b>!</span>
-        </li>
-        <li class="flex gap-2.5">
-          <span class="text-emerald-400 font-black">4.</span>
-          <span><b>النجاة ✅:</b> كل إجابة مميزة بتاخد <b>+100 نقطة</b> (ولو كنت الناجي الوحيد في الجولة بتاخد <b>+150 نقطة</b>!).</span>
-        </li>
-      </ul>
-      <button onclick="toggleRulesModal(false)" class="w-full py-3 rounded-2xl bg-gradient-to-l from-violet-600 to-cyan-500 text-white font-title font-black text-base btn-press">
-        تمام، فهمت! 👍
+      <button onclick="leaveRoom()" class="w-full py-2.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-sm font-semibold">
+        مغادرة الغرفة
       </button>
     </div>
   </div>
 
-  <!-- ==================== LEAVE ROOM MODAL ==================== -->
-  <div id="leave-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4 border-rose-500/30 text-center animate-pop-in">
-      <div class="text-4xl">🚪</div>
-      <h3 class="text-xl font-black text-white">عاوز تخرج من الغرفة؟</h3>
-      <p class="text-xs text-slate-300">هتخرج من الجيم الحالي وترجع للشاشة الرئيسية.</p>
-      <div class="grid grid-cols-2 gap-3 pt-2">
-        <button onclick="executeLeaveRoom()" class="py-3 rounded-2xl bg-rose-500 text-white font-title font-extrabold text-sm btn-press">أيوه، اخرج</button>
-        <button onclick="closeLeaveModal()" class="py-3 rounded-2xl bg-slate-800 text-slate-200 font-title font-extrabold text-sm btn-press">لأ، خليك</button>
-    // Firebase Setup using provided project config with environment fallback
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'last-man-standing-96152';
-    const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
-      ? JSON.parse(__firebase_config)
-      : {
-          apiKey: "AIzaSyDRRsndObtdik0Ct1pg-SPj2WEep0xV0o8",
-          authDomain: "last-man-standing-96152.firebaseapp.com",
-          projectId: "last-man-standing-96152",
-          storageBucket: "last-man-standing-96152.firebasestorage.app",
-          messagingSenderId: "883957713246",
-          appId: "1:883957713246:web:37d22e7c2a75afc16367cf",
-          measurementId: "G-VTTDDM5HYF"
-        };
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, updateDoc, onSnapshot, arrayUnion, getDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDRrsndObtdik0Ct1pg-SPj2WEep0xV0o8",
+      authDomain: "last-man-standing-96152.firebaseapp.com",
+      projectId: "last-man-standing-96152",
+      storageBucket: "last-man-standing-96152.firebasestorage.app",
+      messagingSenderId: "883957713246",
+      appId: "1:883957713246:web:37d22e7c2a75afc16367cf",
+      measurementId: "G-VTTDDM5HYF"
+    };
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // ==================== SOUND ENGINE ====================
-    let soundEnabled = true;
-    let audioCtx = null;
+    let currentUserId = "guest_" + Math.random().toString(36).slice(2, 8);
+    let currentRoomId = null;
+    let unsubscribeRoom = null;
 
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
-
-    function playTone(freq, type = 'sine', duration = 0.15, vol = 0.12, delay = 0) {
-      if (!soundEnabled) return;
-      try {
-        initAudio();
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + delay);
-        osc.stop(audioCtx.currentTime + delay + duration);
-      } catch (e) {}
-    }
-
-    const sfx = {
-      click: () => playTone(520, 'triangle', 0.08, 0.1),
-      lock: () => {
-        playTone(440, 'sine', 0.1, 0.12, 0);
-        playTone(660, 'sine', 0.16, 0.14, 0.08);
-      },
-      tick: () => playTone(820, 'square', 0.04, 0.04),
-      burn: () => {
-        playTone(180, 'sawtooth', 0.25, 0.14, 0);
-        playTone(110, 'sawtooth', 0.3, 0.14, 0.12);
-      },
-      safe: () => {
-        playTone(523.25, 'sine', 0.12, 0.12, 0);
-        playTone(659.25, 'sine', 0.12, 0.12, 0.09);
-        playTone(783.99, 'sine', 0.22, 0.14, 0.18);
-      },
-      win: () => {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          playTone(f, 'triangle', 0.25, 0.15, i * 0.12);
-        });
-      }
+    window.showLobby = function () {
+      document.getElementById("loadingBox").classList.add("hidden");
+      document.getElementById("lobbyBox").classList.remove("hidden");
     };
 
-    window.toggleSound = () => {
-      soundEnabled = !soundEnabled;
-      document.getElementById('sound-on-icon').classList.toggle('hidden', !soundEnabled);
-      document.getElementById('sound-off-icon').classList.toggle('hidden', soundEnabled);
-      if (soundEnabled) sfx.click();
-    };
+    // إظهار زر الدخول المباشر إذا تأخر الاتصال أكثر من ثانيتين
+    const fallbackTimer = setTimeout(() => {
+      document.getElementById("skipWaitBtn").classList.remove("hidden");
+      window.showLobby();
+    }, 2000);
 
-    // ==================== QUESTION BANK (50+ Egyptian Prompts) ====================
-    const QUESTIONS_BANK = [
-      // أكل ومشروبات (food)
-      { cat: 'food', label: '🍔 أكل ومشروبات', text: 'اكتب اسم أكلة مصرية مشهورة بتتاكل بالعيش' },
-      { cat: 'food', label: '🍔 أكل ومشروبات', text: 'حاجة أساسية بتتحط على سفرة رمضان' },
-      { cat: 'food', label: '🍔 أكل ومشروبات', text: 'اسم فاكهة صيفية ليها بذر' },
-      { cat: 'food', label: '🍔 أكل ومشروبات', text: 'مشروب مصري مشهور في القهاوي البلدي' },
-      { cat: 'food', label: '🍔 أكل ومشروبات', text: 'حاجة بتشتريها من السوبر ماركت لما تجوع بالليل' },
-      { cat: 'food', label: '🍔 أكل ومشروبات', text: 'نوع حلويات شرقية مشهورة في مصر' },
-      { cat: 'food', label: '🍔 أكل ومشروبات', text: 'حاجة بتتاكل سخنة أو باردة في الحالتين' },
-      { cat: 'food', label: '🍔 أكل ومشروبات', text: 'مكون أساسي في طبق الكشري المصري' },
-      { cat: 'food', label: '🍔 أكل ومشروبات', text: 'نوع جبنة مشهور في مصر' },
-      { cat: 'food', label: '🍔 أكل ومشروبات', text: 'حاجة بتتحط جوه سندوتش الفطار الصبح' },
-      { cat: 'food', label: '🍔 أكل ومشروبات', text: 'اسم أكلة بتاخد وقت طويل أوي في عمايلها' },
-
-      // مواقف وحياة يومية (daily)
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'عذر مصري أصيل بتقوله لما تتأخر على خروجة' },
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'حاجة بتاخدها معاك في شنطة المصيف' },
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'أول حاجة بتعملها أول ما تصحى من النوم' },
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'حاجة دايماً بتضيع في البيت ومبتلاقيهاش غير صدفة' },
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'جملة بتقولها لما تيجي تدفع الحساب مع صحابك' },
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'حاجة بتعملها لما النور يقطع فجأة' },
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'حاجة بتشوفها في المواصلات العامة كل يوم' },
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'هدية تقليدية الناس بتجيبها في أعياد الميلاد' },
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'حاجة بتخاف منها أو بتقرف منها معظم الناس' },
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'حاجة بتعملها لما تكون زهقان ومفيش نت' },
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'كلمة مصرية بتتقال لما تحصل مصيبة أو موقف محرج' },
-      { cat: 'daily', label: '😂 مواقف وحياة يومية', text: 'حاجة لازم تكون في جيبك أو شنطتك قبل ما تنزل من البيت' },
-
-      // ثقافة ومعلومات (culture)
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'اسم دولة عربية مفيهاش حرف الألف (ا)' },
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'اسم محافظة مصرية مش بتطل على البحر ولا النيل' },
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'اسم مهنة مفيهاش حرف الميم (م)' },
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'حاجة طبيعية أو جماد لونها أصفر' },
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'اسم حيوان بيعيش في المية والبر مع بعض' },
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'اسم عاصمة أوروبية مشهورة' },
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'رياضة جماعية بتتلعب بالكورة غير كرة القدم' },
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'اسم كوكب في المجموعة الشمسية' },
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'اسم حيوان بيبدأ بحرف الـ (ف)' },
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'آلة موسيقية شرقية أو غربية معروفة' },
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'اسم مدينة ساحلية في مصر' },
-      { cat: 'culture', label: '🌍 ثقافة ومعلومات', text: 'حاجة بتطير في السما ومش طائر' },
-
-      // أفلام ومسلسلات (media)
-      { cat: 'media', label: '🎬 أفلام ومسلسلات', text: 'اسم فيلم مصري كوميدي من الألفينات' },
-      { cat: 'media', label: '🎬 أفلام ومسلسلات', text: 'اسم مسلسل مصري كسر الدنيا في رمضان' },
-      { cat: 'media', label: '🎬 أفلام ومسلسلات', text: 'إفيه مصري مشهور من فيلم بتقوله في حياتك اليومية' },
-      { cat: 'media', label: '🎬 أفلام ومسلسلات', text: 'اسم فيلم لعادل إمام' },
-      { cat: 'media', label: '🎬 أفلام ومسلسلات', text: 'اسم فيلم لأحمد حلمي' },
-      { cat: 'media', label: '🎬 أفلام ومسلسلات', text: 'اسم شخصية كرتونية من طفولتنا (سبيستون أو ديزني)' },
-      { cat: 'media', label: '🎬 أفلام ومسلسلات', text: 'اسم فيلم أجنبي مشهور جداً' },
-      { cat: 'media', label: '🎬 أفلام ومسلسلات', text: 'اسم مطرب مصري أو عربي من جيل التسعينات' },
-      { cat: 'media', label: '🎬 أفلام ومسلسلات', text: 'اسم مسرحية مصرية كوميدية قديمة أو جديدة' },
-      { cat: 'media', label: '🎬 أفلام ومسلسلات', text: 'اسم فيلم لمحمد هنيدي' },
-      { cat: 'media', label: '🎬 أفلام ومسلسلات', text: 'اسم برنامج تلفزيوني مصري قديم كنا بنستناه' }
-    ];
-
-    const AVATARS = ['🦁', '🦊', '🐼', '🐯', '🐸', '🐵', '🦄', '🐙', '🦖', '😎', '🤠', '👾'];
-
-    // ==================== CLIENT SESSION STATE ====================
-    let currentUser = null;
-    let selectedAvatar = AVATARS[0];
-    let currentRoomCode = null;
-    let roomUnsubscribe = null;
-    let roomDataCache = null;
-    let localTimerInterval = null;
-    let lastRenderedPhase = null;
-    let lastRenderedRound = null;
-    let revealSoundPlayedForRound = null;
-
-    // ==================== ARABIC TEXT NORMALIZATION ====================
-    function normalizeArabic(str) {
-      if (!str) return '';
-      let s = str.trim().toLowerCase();
-      s = s.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()؟،"']/g, ' ');
-      s = s.replace(/[\u064B-\u065F\u0670]/g, '');
-      s = s.replace(/[أإآٱ]/g, 'ا');
-      s = s.replace(/ة/g, 'ه');
-      s = s.replace(/ى/g, 'ي');
-      s = s.replace(/\s+/g, ' ').trim();
-      s = s.split(' ').map(word => (word.length > 3 && word.startsWith('ال')) ? word.slice(2) : word).join(' ');
-      return s;
-    }
-
-    // ==================== UI HELPERS ====================
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-900/95 border-cyan-400/50 text-white',
-        error: 'bg-rose-950/95 border-rose-500 text-rose-100',
-        success: 'bg-emerald-950/95 border-emerald-500 text-emerald-100'
-      };
-      toast.className = `px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-bold text-center animate-pop-in ${colors[type] || colors.info}`;
-      toast.textContent = msg;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
-        toast.style.transition = 'all 0.25s ease';
-        setTimeout(() => toast.remove(), 260);
-      }, 2500);
-    }
-
-    function showScreen(screenId) {
-      const screens = ['screen-loading', 'screen-home', 'screen-lobby', 'screen-playing', 'screen-reveal', 'screen-podium'];
-      screens.forEach(id => {
-        document.getElementById(id).classList.toggle('hidden', id !== screenId);
+    signInAnonymously(auth)
+      .then((cred) => {
+        currentUserId = cred.user.uid;
+      })
+      .catch(() => {
+        // الاستمرار بمعرف محلي إذا تعذرت المصادقة
+      })
+      .finally(() => {
+        clearTimeout(fallbackTimer);
+        window.showLobby();
       });
 
-      const inRoom = Boolean(currentRoomCode && screenId !== 'screen-home' && screenId !== 'screen-loading');
-      document.getElementById('header-room-badge').classList.toggle('hidden', !inRoom);
-      document.getElementById('leave-room-btn').classList.toggle('hidden', !inRoom);
-      if (inRoom) {
-        document.getElementById('header-room-code').textContent = currentRoomCode;
-      }
+    function setStatus(msg) {
+      document.getElementById("statusMsg").textContent = msg;
     }
 
-    window.toggleRulesModal = (show) => {
-      sfx.click();
-      document.getElementById('rules-modal').classList.toggle('hidden', !show);
-    };
-
-    window.confirmLeaveRoom = () => {
-      sfx.click();
-      document.getElementById('leave-modal').classList.remove('hidden');
-    };
-
-    window.closeLeaveModal = () => {
-      sfx.click();
-      document.getElementById('leave-modal').classList.add('hidden');
-    };
-
-    window.executeLeaveRoom = () => {
-      sfx.click();
-      closeLeaveModal();
-      clearInterval(localTimerInterval);
-      stopConfetti();
-      if (roomUnsubscribe) {
-        roomUnsubscribe();
-        roomUnsubscribe = null;
-      }
-      currentRoomCode = null;
-      roomDataCache = null;
-      lastRenderedPhase = null;
-      sessionStorage.removeItem('lms_room_code');
-      showScreen('screen-home');
-    };
-
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    // ==================== INITIALIZATION & AUTH ====================
-    function renderAvatarPicker() {
-      const container = document.getElementById('avatar-picker');
-      container.innerHTML = AVATARS.map(av => `
-        <button type="button" onclick="selectAvatar('${av}')"
-          class="h-11 rounded-2xl text-xl flex items-center justify-center border transition btn-press ${selectedAvatar === av ? 'bg-violet-600/30 border-cyan-400 scale-105 shadow-md shadow-cyan-500/20' : 'bg-slate-900/80 border-slate-800 hover:border-slate-600'}">
-          ${av}
-        </button>
-      `).join('');
-    }
-
-    window.selectAvatar = (av) => {
-      sfx.click();
-      selectedAvatar = av;
-      sessionStorage.setItem('lms_avatar', av);
-      renderAvatarPicker();
-    };
-
-    async function bootstrapApp() {
-      // Restore saved player profile from sessionStorage
-      const savedName = sessionStorage.getItem('lms_player_name');
-      const savedAvatar = sessionStorage.getItem('lms_avatar');
-      if (savedName) document.getElementById('player-name-input').value = savedName;
-      if (savedAvatar && AVATARS.includes(savedAvatar)) selectedAvatar = savedAvatar;
-      renderAvatarPicker();
-
-      // Check URL query ?room=XXXX
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlRoom = urlParams.get('room');
-      if (urlRoom) {
-        document.getElementById('join-code-input').value = urlRoom.toUpperCase().slice(0, 4);
-      }
-
-      // Authenticate BEFORE any Firestore operation (Mandatory Rule 3)
-      try {
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
-      } catch (err) {
-        console.error('Auth Error:', err);
-        showToast('حصلت مشكلة في الاتصال، جرب تحدث الصفحة', 'error');
-        return;
-      }
-
-      // Auto-reconnect if player was already in a room in this session
-      const activeRoom = sessionStorage.getItem('lms_room_code');
-      if (activeRoom && savedName) {
-        try {
-          const roomRef = getRoomDocRef(activeRoom);
-          const snap = await getDoc(roomRef);
-          if (snap.exists() && snap.data().players && snap.data().players[currentUser.uid]) {
-            subscribeToRoom(activeRoom);
-            return;
-          } else {
-            sessionStorage.removeItem('lms_room_code');
-          }
-        } catch (e) {
-          sessionStorage.removeItem('lms_room_code');
-        }
-      }
-
-      showScreen('screen-home');
-    }
-
-    // Strict Firestore Path Helper (Mandatory Rule 1)
-    function getRoomDocRef(code) {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code.toUpperCase());
-    }
-
-    function generateRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 4; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return code;
-    }
-
-    function validateProfile() {
-      const nameInput = document.getElementById('player-name-input');
-      const name = nameInput.value.trim();
+    function getName() {
+      const name = document.getElementById("playerName").value.trim();
       if (!name) {
-        showToast('اكتب اسمك الأول قبل ما تدخل!', 'error');
-        nameInput.focus();
+        setStatus("اكتب اسمك أولاً");
         return null;
       }
-      sessionStorage.setItem('lms_player_name', name);
-      sessionStorage.setItem('lms_avatar', selectedAvatar);
-      return { name, avatar: selectedAvatar };
+      setStatus("");
+      return name;
     }
 
-    // ==================== CREATE & JOIN ROOM ====================
-    window.handleCreateRoom = async () => {
-      if (!currentUser) return;
-      const profile = validateProfile();
-      if (!profile) return;
-
-      const btn = document.getElementById('create-room-btn');
-      btn.disabled = true;
-      sfx.click();
-
-      try {
-        let code = generateRoomCode();
-        let roomRef = getRoomDocRef(code);
-        let existing = await getDoc(roomRef);
-        if (existing.exists()) {
-          code = generateRoomCode();
-          roomRef = getRoomDocRef(code);
-        }
-
-        const initialRoomData = {
-          code,
-          hostId: currentUser.uid,
-          status: 'lobby', // 'lobby' | 'playing' | 'reveal' | 'podium'
-          settings: {
-            category: 'all',
-            rounds: 5,
-            timer: 20
-          },
-          currentRound: 1,
-          usedQuestions: [],
-          currentQuestion: null,
-          roundEndsAt: null,
-          players: {
-            [currentUser.uid]: {
-              uid: currentUser.uid,
-              name: profile.name,
-              avatar: profile.avatar,
-              score: 0,
-              burns: 0,
-              survivals: 0,
-              joinedAt: Date.now()
-            }
-          },
-          submissions: {},
-          revealResults: []
-        };
-
-        await setDoc(roomRef, initialRoomData);
-        sessionStorage.setItem('lms_room_code', code);
-        sfx.safe();
-        subscribeToRoom(code);
-      } catch (err) {
-        console.error('Create Room Error:', err);
-        showToast('مقدرناش ننشئ الغرفة، حاول تاني', 'error');
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.handleJoinRoom = async () => {
-      if (!currentUser) return;
-      const profile = validateProfile();
-      if (!profile) return;
-
-      const codeInput = document.getElementById('join-code-input');
-      const code = codeInput.value.trim().toUpperCase();
-      if (code.length !== 4) {
-        showToast('اكتب كود الغرفة المكون من 4 حروف/أرقام', 'error');
-        codeInput.focus();
-        return;
-      }
-
-      const btn = document.getElementById('join-room-btn');
-      btn.disabled = true;
-      sfx.click();
-
-      try {
-        const roomRef = getRoomDocRef(code);
-        const snap = await getDoc(roomRef);
-
-        if (!snap.exists()) {
-          showToast('مفيش غرفة بالكود ده! اتأكد من الكود', 'error');
-          sfx.burn();
-          return;
-        }
-
+    function listenToRoom(roomId) {
+      if (unsubscribeRoom) unsubscribeRoom();
+      const roomRef = doc(db, "rooms", roomId);
+      unsubscribeRoom = onSnapshot(roomRef, (snap) => {
+        if (!snap.exists()) return;
         const data = snap.data();
-        const playerCount = Object.keys(data.players || {}).length;
-        if (playerCount >= 14 && !data.players[currentUser.uid]) {
-          showToast('الغرفة مليانة على الآخر!', 'error');
-          return;
-        }
-
-        // Add or update player in room
-        const existingPlayer = data.players?.[currentUser.uid];
-        await updateDoc(roomRef, {
-          [`players.${currentUser.uid}`]: {
-            uid: currentUser.uid,
-            name: profile.name,
-            avatar: profile.avatar,
-            score: existingPlayer ? existingPlayer.score : 0,
-            burns: existingPlayer ? existingPlayer.burns : 0,
-            survivals: existingPlayer ? existingPlayer.survivals : 0,
-            joinedAt: existingPlayer ? existingPlayer.joinedAt : Date.now()
-          }
+        const players = data.players || [];
+        document.getElementById("playersCount").textContent = players.length;
+        const listEl = document.getElementById("playersList");
+        listEl.innerHTML = "";
+        players.forEach((p) => {
+          const li = document.createElement("li");
+          li.className = "px-3 py-2 rounded-lg bg-slate-800 border border-slate-700/60 flex justify-between";
+          li.innerHTML = `<span>${p.name}</span><span class="text-xs text-emerald-400">متصل</span>`;
+          listEl.appendChild(li);
         });
+      }, (err) => {
+        setStatus("تعذر مزامنة الغرفة: " + err.message);
+      });
+    }
 
-        sessionStorage.setItem('lms_room_code', code);
-        sfx.safe();
-        subscribeToRoom(code);
+    window.createRoom = async function () {
+      const name = getName();
+      if (!name) return;
+      const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+      try {
+        await setDoc(doc(db, "rooms", code), {
+          hostId: currentUserId,
+          createdAt: Date.now(),
+          players: [{ id: currentUserId, name }]
+        });
+        currentRoomId = code;
+        document.getElementById("lobbyBox").classList.add("hidden");
+        document.getElementById("roomBox").classList.remove("hidden");
+        document.getElementById("activeRoomCode").textContent = code;
+        listenToRoom(code);
       } catch (err) {
-        console.error('Join Room Error:', err);
-        showToast('حصل خطأ أثناء الانضمام للغرفة', 'error');
-      } finally {
-        btn.disabled = false;
+        setStatus("خطأ في إنشاء الغرفة: " + err.message);
       }
     };
 
-    window.copyRoomCode = () => {
-      if (!currentRoomCode) return;
-      sfx.click();
-      const temp = document.createElement('textarea');
-      temp.value = currentRoomCode;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast(`تم نسخ الكود: ${currentRoomCode} 📋`, 'success');
-    };
-
-    window.shareRoomInvite = () => {
-      if (!currentRoomCode) return;
-      sfx.click();
-      const shareText = `يلا نلعب "البقاء للأذكى"! 🧠🔥\nادخل معايا على الغرفة بالكود: ${currentRoomCode}`;
-      if (navigator.share) {
-        navigator.share({ title: 'البقاء للأذكى', text: shareText }).catch(() => {});
-      } else {
-        const temp = document.createElement('textarea');
-        temp.value = shareText;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-        showToast('تم نسخ رسالة الدعوة والكود! ابعتها على الواتساب 💬', 'success');
+    window.joinRoom = async function () {
+      const name = getName();
+      if (!name) return;
+      const code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
+      if (!code) {
+        setStatus("أدخل كود الغرفة");
+        return;
       }
-    };
-
-    // ==================== REAL-TIME ROOM LISTENER ====================
-    function subscribeToRoom(code) {
-      if (roomUnsubscribe) roomUnsubscribe();
-      currentRoomCode = code;
-      const roomRef = getRoomDocRef(code);
-
-      roomUnsubscribe = onSnapshot(roomRef, (docSnap) => {
-        if (!docSnap.exists()) {
-          showToast('تم إغلاق الغرفة', 'error');
-          executeLeaveRoom();
+      try {
+        const roomRef = doc(db, "rooms", code);
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          setStatus("الغرفة غير موجودة");
           return;
         }
-        const room = docSnap.data();
-        roomDataCache = room;
-        syncUIWithRoomState(room);
-      }, (error) => {
-        console.error('Snapshot Error:', error);
-        showToast('انقطع الاتصال بالغرفة، جاري المحاولة...', 'error');
-      });
-    }
-
-    function syncUIWithRoomState(room) {
-      const isHost = room.hostId === currentUser.uid;
-      const playersArr = Object.values(room.players || {}).sort((a, b) => a.joinedAt - b.joinedAt);
-
-      if (room.status === 'lobby') {
-        stopConfetti();
-        clearInterval(localTimerInterval);
-        renderLobbyScreen(room, isHost, playersArr);
-        showScreen('screen-lobby');
-      } else if (room.status === 'playing') {
-        stopConfetti();
-        renderPlayingScreen(room, isHost, playersArr);
-        showScreen('screen-playing');
-      } else if (room.status === 'reveal') {
-        clearInterval(localTimerInterval);
-        renderRevealScreen(room, isHost, playersArr);
-        showScreen('screen-reveal');
-      } else if (room.status === 'podium') {
-        clearInterval(localTimerInterval);
-        renderPodiumScreen(room, isHost, playersArr);
-        showScreen('screen-podium');
-      }
-
-      lastRenderedPhase = room.status;
-      lastRenderedRound = room.currentRound;
-    }
-
-    // ==================== LOBBY RENDERING & HOST SETTINGS ====================
-    function renderLobbyScreen(room, isHost, playersArr) {
-      document.getElementById('lobby-room-code').textContent = room.code;
-      document.getElementById('lobby-players-count').textContent = `${playersArr.length} لاعب`;
-
-      const grid = document.getElementById('lobby-players-grid');
-      grid.innerHTML = playersArr.map(p => {
-        const isMe = p.uid === currentUser.uid;
-        const isRoomHost = p.uid === room.hostId;
-        return `
-          <div class="flex items-center gap-2 bg-slate-900/90 border ${isMe ? 'border-cyan-400/60' : 'border-slate-800'} rounded-2xl px-3 py-2">
-            <span class="text-xl">${p.avatar || '😎'}</span>
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-extrabold text-white truncate">
-                ${escapeHtml(p.name)} ${isMe ? '<span class="text-cyan-400">(أنت)</span>' : ''}
-              </p>
-              ${isRoomHost ? '<span class="text-[10px] text-amber-400 font-bold">مدير الغرفة 👑</span>' : '<span class="text-[10px] text-slate-400">جاهز للعب</span>'}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Role indicators & controls lock
-      document.getElementById('lobby-role-badge').textContent = isHost ? 'أنت مدير الغرفة 👑' : 'في انتظار المدير 👀';
-      document.getElementById('lobby-host-action').classList.toggle('hidden', !isHost);
-      document.getElementById('lobby-guest-wait').classList.toggle('hidden', isHost);
-
-      // Highlight selected settings
-      highlightSettingButtons('lobby-cat-options', room.settings.category, isHost);
-      highlightSettingButtons('lobby-rounds-options', room.settings.rounds, isHost);
-      highlightSettingButtons('lobby-timer-options', room.settings.timer, isHost);
-    }
-
-    function highlightSettingButtons(containerId, activeVal, isHost) {
-      const buttons = document.querySelectorAll(`#${containerId} .set-btn`);
-      buttons.forEach(btn => {
-        const val = btn.getAttribute('data-val');
-        const active = String(val) === String(activeVal);
-        btn.disabled = !isHost;
-        btn.classList.toggle('cursor-not-allowed', !isHost);
-        if (active) {
-          btn.className = btn.className.replace(/border-slate-700|bg-slate-900\/70|text-slate-300/g, '').trim()
-            + ' border-cyan-400 bg-cyan-500/20 text-cyan-200';
-        } else {
-          btn.className = btn.className.replace(/border-cyan-400|bg-cyan-500\/20|text-cyan-200/g, '').trim()
-            + ' border-slate-700 bg-slate-900/70 text-slate-300';
-        }
-      });
-    }
-
-    window.updateRoomSetting = async (key, value) => {
-      if (!roomDataCache || roomDataCache.hostId !== currentUser.uid) return;
-      sfx.click();
-      try {
-        await updateDoc(getRoomDocRef(currentRoomCode), {
-          [`settings.${key}`]: value
+        await updateDoc(roomRef, {
+          players: arrayUnion({ id: currentUserId, name })
         });
-      } catch (e) {
-        console.error(e);
+        currentRoomId = code;
+        document.getElementById("lobbyBox").classList.add("hidden");
+        document.getElementById("roomBox").classList.remove("hidden");
+        document.getElementById("activeRoomCode").textContent = code;
+        listenToRoom(code);
+      } catch (err) {
+        setStatus("خطأ في الدخول للغرفة: " + err.message);
       }
     };
 
-    function pickRandomQuestion(category, usedIndices = []) {
-      const pool = QUESTIONS_BANK.map((q, idx) => ({ ...q, idx }))
-        .filter(q => category === 'all' || q.cat === category);
-      let available = pool.filter(q => !usedIndices.includes(q.idx));
-      let resetUsed = false;
-      if (available.length === 0) {
-        available = pool;
-        resetUsed = true;
-      }
-      const chosen = available[Math.floor(Math.random() * available.length)];
-      const nextUsed = resetUsed ? [chosen.idx] : [...usedIndices, chosen.idx];
-      return { chosen, nextUsed };
-    }
-
-    window.hostStartGame = async () => {
-      if (!roomDataCache || roomDataCache.hostId !== currentUser.uid) return;
-      const playersCount = Object.keys(roomDataCache.players || {}).length;
-      if (playersCount < 2) {
-        showToast('لازم على الأقل لاعبين في الغرفة عشان تبدأوا!', 'error');
-        return;
-      }
-
-      sfx.safe();
-      const { chosen, nextUsed } = pickRandomQuestion(roomDataCache.settings.category, []);
-      const timerSec = Number(roomDataCache.settings.timer || 0);
-      const roundEndsAt = timerSec > 0 ? Date.now() + (timerSec * 1000) : null;
-
-      await updateDoc(getRoomDocRef(currentRoomCode), {
-        status: 'playing',
-        currentRound: 1,
-        usedQuestions: nextUsed,
-        currentQuestion: chosen,
-        roundEndsAt,
-        submissions: {},
-        revealResults: []
-      });
+    window.copyRoomCode = function () {
+      if (!currentRoomId) return;
+      navigator.clipboard?.writeText(currentRoomId);
+      setStatus("تم نسخ كود الغرفة");
     };
 
-    // ==================== PLAYING PHASE (QUESTION + SECRET INPUT) ====================
-    function renderPlayingScreen(room, isHost, playersArr) {
-      document.getElementById('play-round-badge').textContent = `الجولة ${room.currentRound} من ${room.settings.rounds}`;
-      document.getElementById('play-cat-badge').textContent = room.currentQuestion?.label || '🔥 مكس';
-      document.getElementById('play-question-text').textContent = room.currentQuestion?.text || '';
-
-      document.getElementById('host-reroll-wrap').classList.toggle('hidden', !isHost);
-      document.getElementById('host-force-reveal-wrap').classList.toggle('hidden', !isHost);
-
-      // Clear input box if a new round or new question just started
-      const isNewRoundOrQuestion = (lastRenderedPhase !== 'playing' || lastRenderedRound !== room.currentRound);
-      const mySubmission = room.submissions?.[currentUser.uid];
-
-      if (isNewRoundOrQuestion && !mySubmission) {
-        document.getElementById('online-answer-input').value = '';
-      }
-
-      // Toggle between Input View and Waiting View
-      const inputBox = document.getElementById('play-input-box');
-      const waitingBox = document.getElementById('play-waiting-box');
-
-      if (mySubmission) {
-        inputBox.classList.add('hidden');
-        waitingBox.classList.remove('hidden');
-        document.getElementById('my-submitted-preview').textContent = mySubmission.rawAnswer;
-      } else {
-        inputBox.classList.remove('hidden');
-        waitingBox.classList.add('hidden');
-      }
-
-      // Render Live Players Ready Grid
-      const readyList = document.getElementById('live-ready-list');
-      readyList.innerHTML = playersArr.map(p => {
-        const done = Boolean(room.submissions?.[p.uid]);
-        return `
-          <div class="flex items-center justify-between bg-slate-900/90 border ${done ? 'border-emerald-500/40' : 'border-slate-800'} rounded-xl px-3 py-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="text-base">${p.avatar || '😎'}</span>
-              <span class="text-xs font-bold text-slate-200 truncate">${escapeHtml(p.name)}</span>
-            </div>
-            <span class="text-[11px] font-extrabold shrink-0 ${done ? 'text-emerald-400' : 'text-amber-400 animate-pulse'}">
-              ${done ? 'جاهز ✅' : 'بيفكر... ⏳'}
-            </span>
-          </div>
-        `;
-      }).join('');
-
-      // Synced Countdown Timer
-      startSyncedTimer(room, isHost);
-
-      // Auto-advance if Host sees all players have submitted
-      if (isHost && playersArr.length > 0) {
-        const allDone = playersArr.every(p => Boolean(room.submissions?.[p.uid]));
-        if (allDone) {
-          hostTriggerReveal();
-        }
-      }
-    }
-
-    function startSyncedTimer(room, isHost) {
-      clearInterval(localTimerInterval);
-      const pill = document.getElementById('play-timer-pill');
-      const textEl = document.getElementById('play-timer-text');
-
-      if (!room.roundEndsAt) {
-        textEl.textContent = 'مفتوح ♾️';
-        pill.className = 'px-3.5 py-1.5 rounded-full bg-slate-900 border border-cyan-400/40 text-cyan-300 font-title font-black text-xs flex items-center gap-1';
-        return;
-      }
-
-      const updateTick = () => {
-        const remainingMs = room.roundEndsAt - Date.now();
-        const sec = Math.max(0, Math.ceil(remainingMs / 1000));
-        textEl.textContent = `${sec} ث`;
-
-        if (sec <= 5 && sec > 0) {
-          pill.className = 'px-3.5 py-1.5 rounded-full bg-rose-950 border border-rose-500 text-rose-300 font-title font-black text-sm flex items-center gap-1.5 animate-pulse-fast';
-          sfx.tick();
-        } else {
-          pill.className = 'px-3.5 py-1.5 rounded-full bg-slate-900 border border-cyan-400/40 text-cyan-300 font-title font-black text-sm flex items-center gap-1.5';
-        }
-
-        if (sec <= 0) {
-          clearInterval(localTimerInterval);
-          // If Host, automatically move to reveal when timer hits 0
-          if (isHost && roomDataCache?.status === 'playing') {
-            hostTriggerReveal();
-          }
-        }
-      };
-
-      updateTick();
-      localTimerInterval = setInterval(updateTick, 500);
-    }
-
-    window.hostRerollQuestion = async () => {
-      if (!roomDataCache || roomDataCache.hostId !== currentUser.uid) return;
-      sfx.click();
-      const { chosen, nextUsed } = pickRandomQuestion(roomDataCache.settings.category, roomDataCache.usedQuestions || []);
-      const timerSec = Number(roomDataCache.settings.timer || 0);
-      const roundEndsAt = timerSec > 0 ? Date.now() + (timerSec * 1000) : null;
-
-      await updateDoc(getRoomDocRef(currentRoomCode), {
-        usedQuestions: nextUsed,
-        currentQuestion: chosen,
-        roundEndsAt,
-        submissions: {}
-      });
+    window.leaveRoom = function () {
+      if (unsubscribeRoom) unsubscribeRoom();
+      currentRoomId = null;
+      document.getElementById("roomBox").classList.add("hidden");
+      document.getElementById("lobbyBox").classList.remove("hidden");
     };
-
-    window.submitOnlineAnswer = async () => {
-      if (!roomDataCache || roomDataCache.status !== 'playing') return;
-      const input = document.getElementById('online-answer-input');
-      const raw = input.value.trim();
-
-      if (!raw) {
-        showToast('اكتب إجابة الأول قبل ما تأكد!', 'error');
-        input.classList.add('animate-shake');
-        setTimeout(() => input.classList.remove('animate-shake'), 450);
-        return;
-      }
-
-      sfx.lock();
-      try {
-        await updateDoc(getRoomDocRef(currentRoomCode), {
-          [`submissions.${currentUser.uid}`]: {
-            uid: currentUser.uid,
-            rawAnswer: raw,
-            normalized: normalizeArabic(raw),
-            submittedAt: Date.now()
-          }
-        });
-      } catch (e) {
-        console.error('Submit Error:', e);
-        showToast('حصل خطأ في إرسال الإجابة، حاول تاني', 'error');
-      }
-    };
-
-    // ==================== REVEAL & ELIMINATION ENGINE ====================
-    let isTriggeringReveal = false;
-    window.hostTriggerReveal = async () => {
-      if (!roomDataCache || roomDataCache.hostId !== currentUser.uid || isTriggeringReveal) return;
-      if (roomDataCache.status !== 'playing') return;
-      isTriggeringReveal = true;
-
-      try {
-        const playersArr = Object.values(roomDataCache.players || {}).sort((a, b) => a.joinedAt - b.joinedAt);
-        const submissions = roomDataCache.submissions || {};
-
-        // Build entries for all players in room
-        const entries = playersArr.map(p => {
-          const sub = submissions[p.uid];
-          if (!sub || !sub.rawAnswer) {
-            return {
-              uid: p.uid,
-              name: p.name,
-              avatar: p.avatar || '😎',
-              rawAnswer: '— (مجاوبش في الوقت)',
-              normalized: '__EMPTY_' + p.uid,
-              status: 'rejected', // 'safe' | 'burned' | 'rejected'
-              matchedWith: []
-            };
-          }
-          return {
-            uid: p.uid,
-            name: p.name,
-            avatar: p.avatar || '😎',
-            rawAnswer: sub.rawAnswer,
-            normalized: sub.normalized || normalizeArabic(sub.rawAnswer),
-            status: 'safe',
-            matchedWith: []
-          };
-        });
-
-        // Group by normalized answer to detect duplicates
-        const groups = {};
-        entries.forEach(e => {
-          if (e.status !== 'rejected') {
-            if (!groups[e.normalized]) groups[e.normalized] = [];
-            groups[e.normalized].push(e);
-          }
-        });
-
-        Object.values(groups).forEach(group => {
-          if (group.length > 1) {
-            group.forEach(item => {
-              item.status = 'burned';
-              item.matchedWith = group.filter(other => other.uid !== item.uid).map(o => o.name);
-            });
-          }
-        });
-
-        // Apply points calculation and update players object
-        const updatedPlayers = applyRoundPointsToPlayers(roomDataCache.players, entries);
-
-        await updateDoc(getRoomDocRef(currentRoomCode), {
-          status: 'reveal',
-          revealResults: entries,
-          players: updatedPlayers
-        });
-      } catch (e) {
-        console.error('Reveal Error:', e);
-      } finally {
-        isTriggeringReveal = false;
-      }
-    };
-
-    function applyRoundPointsToPlayers(basePlayersMap, entries) {
-      // First, compute baseline scores before this round by subtracting any previously awarded round points if re-judging
-      const survivors = entries.filter(e => e.status === 'safe');
-      const isSoloSurvivor = (survivors.length === 1 && entries.length > 1);
-      const safePoints = isSoloSurvivor ? 150 : 100;
-
-      const updated = JSON.parse(JSON.stringify(basePlayersMap));
-      entries.forEach(e => {
-        const p = updated[e.uid];
-        if (!p) return;
-        const prevAwarded = p._lastRoundPoints || 0;
-        const prevBurned = p._lastRoundBurned || 0;
-        const prevSurvived = p._lastRoundSurvived || 0;
-
-        // Rollback previous award for this round (supports live Host judge toggling!)
-        p.score = Math.max(0, (p.score || 0) - prevAwarded);
-        p.burns = Math.max(0, (p.burns || 0) - prevBurned);
-        p.survivals = Math.max(0, (p.survivals || 0) - prevSurvived);
-
-        // Apply new status
-        if (e.status === 'safe') {
-          p.score += safePoints;
-          p.survivals += 1;
-          p._lastRoundPoints = safePoints;
-          p._lastRoundBurned = 0;
-          p._lastRoundSurvived = 1;
-        } else if (e.status === 'burned') {
-          p.burns += 1;
-          p._lastRoundPoints = 0;
-          p._lastRoundBurned = 1;
-          p._lastRoundSurvived = 0;
-        } else {
-          // rejected
-          p._lastRoundPoints = 0;
-          p._lastRoundBurned = 0;
-          p._lastRoundSurvived = 0;
-        }
-      });
-
-      return updated;
-    }
-
-    function renderRevealScreen(room, isHost, playersArr) {
-      const results = room.revealResults || [];
-
-      // Play dramatic sound once per round reveal
-      if (revealSoundPlayedForRound !== room.currentRound) {
-        revealSoundPlayedForRound = room.currentRound;
-        const anyBurned = results.some(r => r.status === 'burned');
-        if (anyBurned) sfx.burn(); else sfx.safe();
-      }
-
-      document.getElementById('rev-round-label').textContent = `نتائج الجولة ${room.currentRound} من ${room.settings.rounds}`;
-      document.getElementById('rev-question-sub').textContent = `"${room.currentQuestion?.text || ''}"`;
-
-      const survivorsCount = results.filter(r => r.status === 'safe').length;
-      const isSolo = (survivorsCount === 1 && results.length > 1);
-      document.getElementById('solo-bonus-banner').classList.toggle('hidden', !isSolo);
-
-      document.getElementById('host-judge-bar').classList.toggle('hidden', !isHost);
-      document.getElementById('reveal-host-next').classList.toggle('hidden', !isHost);
-      document.getElementById('reveal-guest-wait').classList.toggle('hidden', isHost);
-
-      const nextBtn = document.getElementById('reveal-next-btn');
-      if (room.currentRound >= room.settings.rounds) {
-        nextBtn.textContent = 'إعلان الفائز ومنصة التتويج 🏆';
-      } else {
-        nextBtn.textContent = `الجولة ${room.currentRound + 1} ⏭️`;
-      }
-
-      const listEl = document.getElementById('reveal-answers-list');
-      listEl.innerHTML = results.map((item, idx) => {
-        let cardClass = '';
-        let badgeHtml = '';
-        let subNote = '';
-
-        if (item.status === 'safe') {
-          cardClass = 'bg-emerald-950/55 border-emerald-500/60 shadow-emerald-500/10';
-          badgeHtml = `<span class="px-2.5 py-1 rounded-xl bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-black">✅ ناجي (+${isSolo ? 150 : 100})</span>`;
-        } else if (item.status === 'burned') {
-          cardClass = 'bg-orange-950/55 border-orange-500/70 shadow-orange-500/10';
-          badgeHtml = `<span class="px-2.5 py-1 rounded-xl bg-orange-500/25 border border-orange-500/40 text-orange-300 text-xs font-black">🔥 اتحرق (0)</span>`;
-          if (item.matchedWith && item.matchedWith.length > 0) {
-            subNote = `<p class="text-[11px] text-orange-300/90 mt-0.5">اتطابق مع: <b>${escapeHtml(item.matchedWith.join('، '))}</b></p>`;
-          }
-        } else {
-          cardClass = 'bg-rose-950/50 border-rose-500/50';
-          badgeHtml = `<span class="px-2.5 py-1 rounded-xl bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-black">🚫 مرفوضة (0)</span>`;
-        }
-
-        const hostClickAttr = isHost ? `onclick="hostCycleAnswerStatus(${idx})"` : '';
-        const hostCursor = isHost ? 'cursor-pointer hover:scale-[1.01] active:scale-[0.99]' : '';
-
-        return `
-          <div ${hostClickAttr} style="animation-delay: ${idx * 65}ms"
-            class="rounded-2xl border p-3.5 flex items-center justify-between gap-3 shadow-lg transition animate-pop-in ${cardClass} ${hostCursor}">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 mb-0.5">
-                <span class="text-sm">${item.avatar || '😎'}</span>
-                <span class="text-xs font-bold text-slate-300">${escapeHtml(item.name)}</span>
-              </div>
-              <p class="font-title font-black text-lg text-white truncate">${escapeHtml(item.rawAnswer)}</p>
-              ${subNote}
-            </div>
-            <div class="shrink-0">
-              ${badgeHtml}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Render Live Leaderboard Strip
-      const sortedPlayers = [...playersArr].sort((a, b) => (b.score || 0) - (a.score || 0));
-      document.getElementById('reveal-leaderboard-strip').innerHTML = sortedPlayers.map((p, idx) => `
-        <div class="shrink-0 bg-slate-900/95 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
-          <span class="text-xs font-black ${idx === 0 ? 'text-amber-400' : 'text-slate-500'}">#${idx + 1}</span>
-          <span class="text-sm">${p.avatar || '😎'}</span>
-          <span class="text-xs font-bold text-slate-200">${escapeHtml(p.name)}</span>
-          <span class="text-xs font-black text-cyan-300">${p.score || 0}</span>
-        </div>
-      `).join('');
-    }
-
-    // Host Judge Control: Cycle status between safe -> burned -> rejected
-    window.hostCycleAnswerStatus = async (index) => {
-      if (!roomDataCache || roomDataCache.hostId !== currentUser.uid) return;
-      const entries = JSON.parse(JSON.stringify(roomDataCache.revealResults || []));
-      const target = entries[index];
-      if (!target) return;
-
-      const order = ['safe', 'burned', 'rejected'];
-      const nextStatus = order[(order.indexOf(target.status) + 1) % order.length];
-      target.status = nextStatus;
-      if (nextStatus !== 'burned') {
-        target.matchedWith = [];
-      }
-
-      if (nextStatus === 'safe') sfx.safe(); else sfx.burn();
-
-      const updatedPlayers = applyRoundPointsToPlayers(roomDataCache.players, entries);
-      await updateDoc(getRoomDocRef(currentRoomCode), {
-        revealResults: entries,
-        players: updatedPlayers
-      });
-    };
-
-    window.hostProceedNextRound = async () => {
-      if (!roomDataCache || roomDataCache.hostId !== currentUser.uid) return;
-      sfx.click();
-
-      // Clear temporary round tracking fields from players
-      const cleanedPlayers = JSON.parse(JSON.stringify(roomDataCache.players || {}));
-      Object.values(cleanedPlayers).forEach(p => {
-        delete p._lastRoundPoints;
-        delete p._lastRoundBurned;
-        delete p._lastRoundSurvived;
-      });
-
-      if (roomDataCache.currentRound >= roomDataCache.settings.rounds) {
-        await updateDoc(getRoomDocRef(currentRoomCode), {
-          status: 'podium',
-          players: cleanedPlayers
-        });
-      } else {
-        const nextRoundNum = roomDataCache.currentRound + 1;
-        const { chosen, nextUsed } = pickRandomQuestion(roomDataCache.settings.category, roomDataCache.usedQuestions || []);
-        const timerSec = Number(roomDataCache.settings.timer || 0);
-        const roundEndsAt = timerSec > 0 ? Date.now() + (timerSec * 1000) : null;
-
-        await updateDoc(getRoomDocRef(currentRoomCode), {
-          status: 'playing',
-          currentRound: nextRoundNum,
-          usedQuestions: nextUsed,
-          currentQuestion: chosen,
-          roundEndsAt,
-          submissions: {},
-          revealResults: [],
-          players: cleanedPlayers
-        });
-      }
-    };
-
-    // ==================== FINAL PODIUM & REPLAY ====================
-    function renderPodiumScreen(room, isHost, playersArr) {
-      if (lastRenderedPhase !== 'podium') {
-        sfx.win();
-        launchConfetti();
-      }
-
-      const sorted = [...playersArr].sort((a, b) => (b.score || 0) - (a.score || 0) || (b.survivals || 0) - (a.survivals || 0));
-      const p1 = sorted[0];
-      const p2 = sorted[1];
-      const p3 = sorted[2];
-
-      document.getElementById('podium-1').innerHTML = p1 ? `
-        <div class="text-3xl mb-1 animate-bounce">👑</div>
-        <div class="text-2xl mb-0.5">${p1.avatar || '😎'}</div>
-        <p class="font-title font-black text-sm text-amber-300 truncate w-full px-1">${escapeHtml(p1.name)}</p>
-        <p class="text-xs font-bold text-white mb-2">${p1.score || 0} نقطة</p>
-        <div class="w-full h-28 rounded-t-2xl bg-gradient-to-t from-amber-600 to-amber-400 flex items-center justify-center text-slate-950 font-title font-black text-3xl shadow-lg shadow-amber-500/30">1</div>
-      ` : '';
-
-      document.getElementById('podium-2').innerHTML = p2 ? `
-        <div class="text-2xl mb-1">🥈</div>
-        <div class="text-xl mb-0.5">${p2.avatar || '😎'}</div>
-        <p class="font-title font-extrabold text-xs text-slate-200 truncate w-full px-1">${escapeHtml(p2.name)}</p>
-        <p class="text-[11px] font-bold text-slate-400 mb-2">${p2.score || 0} نقطة</p>
-        <div class="w-full h-20 rounded-t-2xl bg-gradient-to-t from-slate-600 to-slate-400 flex items-center justify-center text-slate-950 font-title font-black text-2xl">2</div>
-      ` : '';
-
-      document.getElementById('podium-3').innerHTML = p3 ? `
-        <div class="text-2xl mb-1">🥉</div>
-        <div class="text-xl mb-0.5">${p3.avatar || '😎'}</div>
-        <p class="font-title font-extrabold text-xs text-orange-200 truncate w-full px-1">${escapeHtml(p3.name)}</p>
-        <p class="text-[11px] font-bold text-slate-400 mb-2">${p3.score || 0} نقطة</p>
-        <div class="w-full h-16 rounded-t-2xl bg-gradient-to-t from-orange-800 to-orange-600 flex items-center justify-center text-white font-title font-black text-xl">3</div>
-      ` : '';
-
-      const mostSurvived = [...playersArr].sort((a, b) => (b.survivals || 0) - (a.survivals || 0))[0];
-      const mostBurned = [...playersArr].sort((a, b) => (b.burns || 0) - (a.burns || 0))[0];
-
-      document.getElementById('podium-awards').innerHTML = `
-        <div class="glass-panel rounded-2xl p-3 border-emerald-500/30">
-          <p class="text-[11px] text-emerald-400 font-bold">🧠 ملك التفكير بره الصندوق</p>
-          <p class="font-title font-black text-sm text-white mt-0.5 truncate">${escapeHtml(mostSurvived?.name || '-')}</p>
-          <p class="text-[11px] text-slate-400">نجا ${mostSurvived?.survivals || 0} مرات</p>
-        </div>
-        <div class="glass-panel rounded-2xl p-3 border-orange-500/30">
-          <p class="text-[11px] text-orange-400 font-bold">🔥 أكتر واحد اتحرق</p>
-          <p class="font-title font-black text-sm text-white mt-0.5 truncate">${escapeHtml(mostBurned?.name || '-')}</p>
-          <p class="text-[11px] text-slate-400">اتحرق ${mostBurned?.burns || 0} مرات</p>
-        </div>
-      `;
-
-      document.getElementById('podium-full-list').innerHTML = sorted.map((p, idx) => `
-        <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg ${idx === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">${idx + 1}</span>
-            <span class="text-base">${p.avatar || '😎'}</span>
-            <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="text-[11px] text-orange-400">🔥 ${p.burns || 0}</span>
-            <span class="font-title font-black text-sm text-cyan-300">${p.score || 0} نقطة</span>
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('podium-host-actions').classList.toggle('hidden', !isHost);
-      document.getElementById('podium-guest-actions').classList.toggle('hidden', isHost);
-    }
-
-    window.hostPlayAgain = async () => {
-      if (!roomDataCache || roomDataCache.hostId !== currentUser.uid) return;
-      sfx.click();
-      stopConfetti();
-
-      const resetPlayers = JSON.parse(JSON.stringify(roomDataCache.players || {}));
-      Object.values(resetPlayers).forEach(p => {
-        p.score = 0;
-        p.burns = 0;
-        p.survivals = 0;
-        delete p._lastRoundPoints;
-        delete p._lastRoundBurned;
-        delete p._lastRoundSurvived;
-      });
-
-      revealSoundPlayedForRound = null;
-      await updateDoc(getRoomDocRef(currentRoomCode), {
-        status: 'lobby',
-        currentRound: 1,
-        currentQuestion: null,
-        roundEndsAt: null,
-        submissions: {},
-        revealResults: [],
-        players: resetPlayers
-      });
-    };
-
-    // ==================== CONFETTI ANIMATION ====================
-    let confettiAnimId = null;
-    function launchConfetti() {
-      stopConfetti();
-      const canvas = document.getElementById('confetti-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const colors = ['#a855f7', '#06b6d4', '#f97316', '#10b981', '#facc15', '#ec4899'];
-      const particles = Array.from({ length: 90 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height - canvas.height,
-        w: Math.random() * 9 + 5,
-        h: Math.random() * 5 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        speedY: Math.random() * 3 + 2,
-        speedX: Math.random() * 2 - 1,
-        angle: Math.random() * 360,
-        spin: Math.random() * 6 - 3
-      }));
-
-      let frames = 0;
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-          p.y += p.speedY;
-          p.x += p.speedX;
-          p.angle += p.spin;
-          if (p.y > canvas.height && frames < 260) {
-            p.y = -10;
-            p.x = Math.random() * canvas.width;
-          }
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate((p.angle * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          ctx.restore();
-        });
-        frames++;
-        if (frames < 380) {
-          confettiAnimId = requestAnimationFrame(draw);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-      }
-      draw();
-    }
-
-    function stopConfetti() {
-      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-      const canvas = document.getElementById('confetti-canvas');
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-    }
-
-    // Start Application
-    bootstrapApp();
   </script>
 </body>
 </html>
