@@ -21,14 +21,13 @@
       <p class="text-xs text-slate-400">كل واحد من موبايله.. واللي يكرر يتحرق!</p>
     </div>
 
+    <!-- شاشة التحميل -->
     <div id="loadingBox" class="py-8 flex flex-col items-center justify-center gap-3">
       <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-      <p id="loadingText" class="text-sm text-slate-300">جاري تجهيز الاتصال...</p>
-      <button id="skipWaitBtn" onclick="showLobby()" class="hidden text-xs text-indigo-400 underline">
-        دخول مباشر الآن
-      </button>
+      <p class="text-sm text-slate-300">جاري تجهيز الاتصال...</p>
     </div>
 
+    <!-- شاشة الدخول والغرف -->
     <div id="lobbyBox" class="hidden space-y-4">
       <div>
         <label class="block text-sm font-medium text-slate-300 mb-1">اسمك في اللعبة</label>
@@ -56,6 +55,7 @@
       <p id="statusMsg" class="text-xs text-center text-amber-400 min-h-[1.25rem]"></p>
     </div>
 
+    <!-- غرفة الانتظار -->
     <div id="roomBox" class="hidden space-y-4">
       <div class="flex items-center justify-between bg-slate-800/80 p-3 rounded-xl border border-slate-700">
         <div>
@@ -72,8 +72,73 @@
         <ul id="playersList" class="space-y-1.5 text-sm"></ul>
       </div>
 
+      <button id="startGameBtn" onclick="startGame()"
+        class="hidden w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold transition shadow-lg">
+        ابدأ اللعبة 🚀
+      </button>
+      <p id="waitingHostMsg" class="hidden text-xs text-center text-slate-400">
+        في انتظار صاحب الغرفة يبدأ اللعبة...
+      </p>
+
       <button onclick="leaveRoom()" class="w-full py-2.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-sm font-semibold">
         مغادرة الغرفة
+      </button>
+    </div>
+
+    <!-- شاشة اللعب (السؤال والإجابة) -->
+    <div id="playBox" class="hidden space-y-4">
+      <div class="flex justify-between items-center text-xs text-slate-400">
+        <span>الجولة <strong id="roundNum" class="text-indigo-400">1</strong></span>
+        <span>المتبقين: <strong id="aliveCount" class="text-emerald-400">0</strong></span>
+      </div>
+
+      <div class="bg-indigo-950/60 border border-indigo-500/40 rounded-2xl p-4 text-center space-y-2">
+        <span class="text-xs text-indigo-300 block">اكتب إجابة مختلفة عن باقي اللاعبين:</span>
+        <p id="questionText" class="text-lg font-extrabold text-white"></p>
+      </div>
+
+      <div id="answerForm" class="space-y-3">
+        <input id="answerInput" type="text" placeholder="اكتب إجابتك هنا بسرعة..."
+          class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 focus:outline-none focus:border-indigo-500 text-white text-center" />
+        <button onclick="submitAnswer()"
+          class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold transition">
+          تأكيد الإجابة ✅
+        </button>
+      </div>
+
+      <div id="answeredNotice" class="hidden bg-slate-800/80 p-4 rounded-xl text-center space-y-1">
+        <p class="text-sm font-bold text-emerald-400">تم تسجيل إجابتك!</p>
+        <p class="text-xs text-slate-400">في انتظار باقي اللاعبين (<span id="submittedCount">0</span>/<span id="totalAliveCount">0</span>)...</p>
+      </div>
+
+      <div id="eliminatedNotice" class="hidden bg-rose-950/60 border border-rose-500/40 p-4 rounded-xl text-center space-y-1">
+        <p class="text-base font-bold text-rose-400">أنت محروق في الجولة دي 🔥</p>
+        <p class="text-xs text-slate-300">تقدر تتفرج على باقي اللاعبين لحد ما الجولة تخلص.</p>
+      </div>
+
+      <button id="revealBtn" onclick="revealResults()"
+        class="hidden w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-sm font-bold">
+        كشف الإجابات الآن 👀
+      </button>
+    </div>
+
+    <!-- شاشة نتائج الجولة -->
+    <div id="resultBox" class="hidden space-y-4">
+      <h2 class="text-center text-lg font-extrabold text-amber-400">نتائج الجولة</h2>
+      <ul id="resultsList" class="space-y-2 text-sm"></ul>
+
+      <div id="winnerBanner" class="hidden bg-emerald-950/70 border border-emerald-500 p-4 rounded-2xl text-center space-y-1">
+        <p class="text-xs text-emerald-300">الفائز باللعبة 🏆</p>
+        <p id="winnerName" class="text-xl font-extrabold text-white"></p>
+      </div>
+
+      <button id="nextRoundBtn" onclick="nextRound()"
+        class="hidden w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold">
+        الجولة التالية ➡️
+      </button>
+      <button id="restartBtn" onclick="startGame()"
+        class="hidden w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold">
+        العب تاني 🔄
       </button>
     </div>
   </div>
@@ -95,131 +160,246 @@
       measurementId: "G-VTTDDM5HYF"
     };
 
+    const QUESTIONS = [
+      "فاكهة لونها أحمر أو أصفر",
+      "دولة عربية في قارة أفريقيا",
+      "أكلة مصرية مشهورة",
+      "حيوان بيعيش في الغابة",
+      "ماركة موبايل أو عربيات",
+      "حاجة بتاخدها معاك المصيف",
+      "لون من ألوان قوس قزح",
+      "رياضة بتتلعب بالكورة",
+      "مدينة ساحلية في مصر",
+      "مهنة في المستشفى",
+      "حاجة موجودة في المطبخ",
+      "فيلم مصري كوميدي مشهور",
+      "وسيلة مواصلات",
+      "شركة تطبيقات أو سوشيال ميديا",
+      "نوع من أنواع الحلويات"
+    ];
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
     let currentUserId = "guest_" + Math.random().toString(36).slice(2, 8);
     let currentRoomId = null;
+    let roomData = null;
     let unsubscribeRoom = null;
 
-    window.showLobby = function () {
-      document.getElementById("loadingBox").classList.add("hidden");
-      document.getElementById("lobbyBox").classList.remove("hidden");
-    };
+    function showScreen(id) {
+      ["loadingBox", "lobbyBox", "roomBox", "playBox", "resultBox"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
+    }
 
-    // إظهار زر الدخول المباشر إذا تأخر الاتصال أكثر من ثانيتين
-    const fallbackTimer = setTimeout(() => {
-      document.getElementById("skipWaitBtn").classList.remove("hidden");
-      window.showLobby();
-    }, 2000);
-
+    const fallbackTimer = setTimeout(() => showScreen("lobbyBox"), 2000);
     signInAnonymously(auth)
-      .then((cred) => {
-        currentUserId = cred.user.uid;
-      })
-      .catch(() => {
-        // الاستمرار بمعرف محلي إذا تعذرت المصادقة
-      })
+      .then(cred => { currentUserId = cred.user.uid; })
+      .catch(() => {})
       .finally(() => {
         clearTimeout(fallbackTimer);
-        window.showLobby();
+        if (!currentRoomId) showScreen("lobbyBox");
       });
 
     function setStatus(msg) {
       document.getElementById("statusMsg").textContent = msg;
     }
 
-    function getName() {
-      const name = document.getElementById("playerName").value.trim();
-      if (!name) {
-        setStatus("اكتب اسمك أولاً");
-        return null;
-      }
-      setStatus("");
-      return name;
+    function normalizeArabic(str) {
+      return str.trim().toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ");
     }
 
     function listenToRoom(roomId) {
       if (unsubscribeRoom) unsubscribeRoom();
-      const roomRef = doc(db, "rooms", roomId);
-      unsubscribeRoom = onSnapshot(roomRef, (snap) => {
+      unsubscribeRoom = onSnapshot(doc(db, "rooms", roomId), (snap) => {
         if (!snap.exists()) return;
-        const data = snap.data();
-        const players = data.players || [];
-        document.getElementById("playersCount").textContent = players.length;
-        const listEl = document.getElementById("playersList");
-        listEl.innerHTML = "";
-        players.forEach((p) => {
-          const li = document.createElement("li");
-          li.className = "px-3 py-2 rounded-lg bg-slate-800 border border-slate-700/60 flex justify-between";
-          li.innerHTML = `<span>${p.name}</span><span class="text-xs text-emerald-400">متصل</span>`;
-          listEl.appendChild(li);
-        });
-      }, (err) => {
-        setStatus("تعذر مزامنة الغرفة: " + err.message);
+        roomData = snap.data();
+        const isHost = roomData.hostId === currentUserId;
+        const players = roomData.players || [];
+        const status = roomData.status || "lobby";
+
+        if (status === "lobby") {
+          showScreen("roomBox");
+          document.getElementById("activeRoomCode").textContent = roomId;
+          document.getElementById("playersCount").textContent = players.length;
+          const listEl = document.getElementById("playersList");
+          listEl.innerHTML = players.map(p => `
+            <li class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700/60 flex justify-between">
+              <span>${p.name} ${p.id === roomData.hostId ? "👑" : ""}</span>
+              <span class="text-xs text-emerald-400">متصل</span>
+            </li>
+          `).join("");
+
+          document.getElementById("startGameBtn").classList.toggle("hidden", !isHost);
+          document.getElementById("waitingHostMsg").classList.toggle("hidden", isHost);
+        }
+
+        if (status === "playing") {
+          showScreen("playBox");
+          const alivePlayers = players.filter(p => p.alive !== false);
+          const me = players.find(p => p.id === currentUserId);
+          const answers = roomData.answers || {};
+          const submittedCount = alivePlayers.filter(p => answers[p.id]).length;
+
+          document.getElementById("roundNum").textContent = roomData.round || 1;
+          document.getElementById("aliveCount").textContent = alivePlayers.length;
+          document.getElementById("questionText").textContent = roomData.question || "";
+          document.getElementById("submittedCount").textContent = submittedCount;
+          document.getElementById("totalAliveCount").textContent = alivePlayers.length;
+
+          const isAlive = me && me.alive !== false;
+          const hasAnswered = Boolean(answers[currentUserId]);
+
+          document.getElementById("eliminatedNotice").classList.toggle("hidden", isAlive);
+          document.getElementById("answerForm").classList.toggle("hidden", !isAlive || hasAnswered);
+          document.getElementById("answeredNotice").classList.toggle("hidden", !isAlive || !hasAnswered);
+          document.getElementById("revealBtn").classList.toggle("hidden", !isHost);
+
+          if (isHost && submittedCount >= alivePlayers.length && alivePlayers.length > 0) {
+            window.revealResults();
+          }
+        }
+
+        if (status === "results") {
+          showScreen("resultBox");
+          const roundResults = roomData.lastResults || [];
+          document.getElementById("resultsList").innerHTML = roundResults.map(r => `
+            <li class="px-3 py-2.5 rounded-xl border flex justify-between items-center ${
+              r.eliminated ? "bg-rose-950/50 border-rose-500/40" : "bg-emerald-950/40 border-emerald-500/40"
+            }">
+              <div>
+                <span class="font-bold block">${r.name}</span>
+                <span class="text-xs text-slate-300">الإجابة: ${r.answer || "لم يجب"}</span>
+              </div>
+              <span class="text-xs font-bold ${r.eliminated ? "text-rose-400" : "text-emerald-400"}">
+                ${r.eliminated ? "اتحرق 🔥" : "نجا ✅"}
+              </span>
+            </li>
+          `).join("");
+
+          const aliveAfter = players.filter(p => p.alive !== false);
+          const gameOver = aliveAfter.length <= 1;
+          document.getElementById("winnerBanner").classList.toggle("hidden", !gameOver);
+          if (gameOver) {
+            document.getElementById("winnerName").textContent =
+              aliveAfter.length === 1 ? aliveAfter[0].name : "تعادل — الكل اتحرق!";
+          }
+
+          document.getElementById("nextRoundBtn").classList.toggle("hidden", !isHost || gameOver);
+          document.getElementById("restartBtn").classList.toggle("hidden", !isHost || !gameOver);
+        }
       });
     }
 
     window.createRoom = async function () {
-      const name = getName();
-      if (!name) return;
+      const name = document.getElementById("playerName").value.trim();
+      if (!name) return setStatus("اكتب اسمك أولاً");
       const code = Math.random().toString(36).substring(2, 6).toUpperCase();
-      try {
-        await setDoc(doc(db, "rooms", code), {
-          hostId: currentUserId,
-          createdAt: Date.now(),
-          players: [{ id: currentUserId, name }]
-        });
-        currentRoomId = code;
-        document.getElementById("lobbyBox").classList.add("hidden");
-        document.getElementById("roomBox").classList.remove("hidden");
-        document.getElementById("activeRoomCode").textContent = code;
-        listenToRoom(code);
-      } catch (err) {
-        setStatus("خطأ في إنشاء الغرفة: " + err.message);
-      }
+      await setDoc(doc(db, "rooms", code), {
+        hostId: currentUserId,
+        status: "lobby",
+        round: 0,
+        players: [{ id: currentUserId, name, alive: true }]
+      });
+      currentRoomId = code;
+      listenToRoom(code);
     };
 
     window.joinRoom = async function () {
-      const name = getName();
-      if (!name) return;
+      const name = document.getElementById("playerName").value.trim();
+      if (!name) return setStatus("اكتب اسمك أولاً");
       const code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
-      if (!code) {
-        setStatus("أدخل كود الغرفة");
-        return;
-      }
-      try {
-        const roomRef = doc(db, "rooms", code);
-        const snap = await getDoc(roomRef);
-        if (!snap.exists()) {
-          setStatus("الغرفة غير موجودة");
-          return;
-        }
-        await updateDoc(roomRef, {
-          players: arrayUnion({ id: currentUserId, name })
-        });
-        currentRoomId = code;
-        document.getElementById("lobbyBox").classList.add("hidden");
-        document.getElementById("roomBox").classList.remove("hidden");
-        document.getElementById("activeRoomCode").textContent = code;
-        listenToRoom(code);
-      } catch (err) {
-        setStatus("خطأ في الدخول للغرفة: " + err.message);
-      }
+      if (!code) return setStatus("أدخل كود الغرفة");
+      const roomRef = doc(db, "rooms", code);
+      const snap = await getDoc(roomRef);
+      if (!snap.exists()) return setStatus("الغرفة غير موجودة");
+      await updateDoc(roomRef, {
+        players: arrayUnion({ id: currentUserId, name, alive: true })
+      });
+      currentRoomId = code;
+      listenToRoom(code);
+    };
+
+    window.startGame = async function () {
+      if (!roomData || !currentRoomId) return;
+      const resetPlayers = (roomData.players || []).map(p => ({ ...p, alive: true }));
+      const q = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)];
+      document.getElementById("answerInput").value = "";
+      await updateDoc(doc(db, "rooms", currentRoomId), {
+        status: "playing",
+        round: 1,
+        question: q,
+        answers: {},
+        players: resetPlayers
+      });
+    };
+
+    window.submitAnswer = async function () {
+      const ans = document.getElementById("answerInput").value.trim();
+      if (!ans || !currentRoomId) return;
+      await updateDoc(doc(db, "rooms", currentRoomId), {
+        [`answers.${currentUserId}`]: ans
+      });
+    };
+
+    window.revealResults = async function () {
+      if (!roomData || roomData.status !== "playing") return;
+      const players = roomData.players || [];
+      const answers = roomData.answers || {};
+      const alivePlayers = players.filter(p => p.alive !== false);
+
+      const counts = {};
+      alivePlayers.forEach(p => {
+        const raw = answers[p.id] || "";
+        const norm = normalizeArabic(raw);
+        if (norm) counts[norm] = (counts[norm] || 0) + 1;
+      });
+
+      const lastResults = alivePlayers.map(p => {
+        const raw = answers[p.id] || "";
+        const norm = normalizeArabic(raw);
+        const eliminated = !norm || counts[norm] > 1;
+        return { id: p.id, name: p.name, answer: raw, eliminated };
+      });
+
+      const updatedPlayers = players.map(p => {
+        const res = lastResults.find(r => r.id === p.id);
+        return res ? { ...p, alive: !res.eliminated } : p;
+      });
+
+      await updateDoc(doc(db, "rooms", currentRoomId), {
+        status: "results",
+        players: updatedPlayers,
+        lastResults
+      });
+    };
+
+    window.nextRound = async function () {
+      if (!roomData || !currentRoomId) return;
+      const q = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)];
+      document.getElementById("answerInput").value = "";
+      await updateDoc(doc(db, "rooms", currentRoomId), {
+        status: "playing",
+        round: (roomData.round || 1) + 1,
+        question: q,
+        answers: {}
+      });
     };
 
     window.copyRoomCode = function () {
-      if (!currentRoomId) return;
-      navigator.clipboard?.writeText(currentRoomId);
-      setStatus("تم نسخ كود الغرفة");
+      if (currentRoomId) navigator.clipboard?.writeText(currentRoomId);
     };
 
     window.leaveRoom = function () {
       if (unsubscribeRoom) unsubscribeRoom();
       currentRoomId = null;
-      document.getElementById("roomBox").classList.add("hidden");
-      document.getElementById("lobbyBox").classList.remove("hidden");
+      showScreen("lobbyBox");
     };
   </script>
 </body>
